@@ -17,7 +17,7 @@ Run this for local development (Windows)
     docker compose up
 ```
 
-This will spawn a MapProxy container that serves WMTS and WMS services from the acceptance object store that contains pre-generated tiles.
+This will spawn a MapProxy container that serves WMTS and WMS services from the pre-generated tiles on `OS_URL` (default `t1.data.amsterdam.nl`). `OS_URL` is filled in at build time, so run `docker compose up --build` after changing it.
 
 ## Seeding
 

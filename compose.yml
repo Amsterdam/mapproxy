@@ -1,11 +1,14 @@
 services:
   mapproxy:
-    build: .
+    build:
+      context: .
+      args:
+        # OS_URL is filled in at build time (see Dockerfile)
+        EXTRA_ARG1: "${OS_URL:-t1.data.amsterdam.nl}"
     ports:
       - "8000:8000"
     environment:
       UWSGI_HTTP: "0.0.0.0:8000"
       UWSGI_MASTER: 1
       UWSGI_PROCESSES: 4
-      OS_URL: "${OS_URL:-t1.acc.data.amsterdam.nl}" # Acceptance Tiles as default
       APPLICATIONINSIGHTS_INSTRUMENTATION_KEY: ""
