@@ -13,8 +13,11 @@ ARG EXTRA_ARG2
 # all are normalized below to https://host
 ARG MAPSERVER_URL=${EXTRA_ARG2:-https://map.data-o.azure.amsterdam.nl}
 
-# Acceptance Tiles as default
-ENV OS_URL=${EXTRA_ARG1:-t1.acc.data.amsterdam.nl} \
+# tile host the served layers read from (EXTRA_ARG1, pipeline OS_URL, a bare host).
+# defaults to t1, the production store: t1.acc no longer serves the tiles (its Front Door
+# route is being moved), and with the old t1.acc default every image built without
+# EXTRA_ARG1, prd included, served only errors.
+ENV OS_URL=${EXTRA_ARG1:-t1.data.amsterdam.nl} \
     MAPSERVER_URL=${MAPSERVER_URL}
 
 RUN adduser --system --uid 999 --group datapunt
