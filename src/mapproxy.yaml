@@ -130,9 +130,14 @@ layers:
 
   - name: lufo_rd
     title: Luchtfoto's (Rijksdriehoeksstelsel)
-    sources: [lufo2025_rd_tiles]
+    sources: [lufo2026_rd_tiles]
     md:
-      abstract: "Luchtfoto's van 2025 van het grondgebied van de gemeente Amsterdam"
+      abstract: "Luchtfoto's van 2026 van het grondgebied van de gemeente Amsterdam"
+  - name: lufo2026
+    title: Luchtfoto's 2026 (Rijksdriehoeksstelsel)
+    sources: [lufo2026_rd_tiles]
+    md:
+      abstract: "Luchtfoto's van 2026 van het grondgebied van de gemeente Amsterdam"
   - name: lufo2025
     title: Luchtfoto's 2025 (Rijksdriehoeksstelsel)
     sources: [lufo2025_rd_tiles]
@@ -251,9 +256,14 @@ layers:
 #### Luchtfoto's (WM)
   - name: lufo_wm
     title: Luchtfoto's (Web Mercator)
-    sources: [lufo2025_wm_tiles]
+    sources: [lufo2026_wm_tiles]
     md:
-      abstract: "Luchtfoto's van 2025 van het grondgebied van de gemeente Amsterdam"
+      abstract: "Luchtfoto's van 2026 van het grondgebied van de gemeente Amsterdam"
+  - name: lufo2026_wm
+    title: Luchtfoto's 2026 (Web Mercator)
+    sources: [lufo2026_wm_tiles]
+    md:
+      abstract: "Luchtfoto's van 2026 van het grondgebied van de gemeente Amsterdam"
   - name: lufo2025_wm
     title: Luchtfoto's (Web Mercator)
     sources: [lufo2025_wm_tiles]
@@ -323,6 +333,20 @@ caches:
     disable_storage: true
 
 ### Luchtfoto's (RD)
+  # 2026: the seeded JPEG tiles are white outside the photos. The source clips them to the
+  # coverage (see luchtfoto2026_rd_tiles) and format mixed serves the clipped edge tiles as
+  # transparent PNG and all other tiles as JPEG. Mixed needs request_format image/png; WMTS then
+  # advertises image/png and refuses GetTile with Format=image/jpeg (400), also for lufo_rd and
+  # lufo_wm, which use these caches: clients with jpeg saved in the layer must re-add it (WMTS REST
+  # has no format in the URL and WMS takes both). With disable_storage the cache has no coverage of
+  # its own (MapProxy makes it a DummyCache), so the clip has to be on the source.
+  lufo2026_rd_tiles:
+    grids: [nl_grid]
+    sources: [luchtfoto2026_rd_tiles]
+    format: mixed
+    request_format: image/png
+    disable_storage: true
+
   lufo2025_rd_tiles:
     grids: [nl_grid]
     sources: [luchtfoto2025_rd_tiles]
@@ -462,6 +486,14 @@ caches:
 
 ### Luchtfoto's (WM)
 
+  # 2026: clipped to the coverage, see lufo2026_rd_tiles.
+  lufo2026_wm_tiles:
+    grids: [webmercator]
+    sources: [luchtfoto2026_wm_tiles]
+    format: mixed
+    request_format: image/png
+    disable_storage: true
+
   lufo2025_wm_tiles:
     grids: [webmercator]
     sources: [luchtfoto2025_wm_tiles]
@@ -549,7 +581,18 @@ sources:
     grid: webmercator
     url: https://OS_URL_REPLACE/topo_wm_zw/%(z)s/%(x)s/%(y)s.png
 
-# luchtfoto's van 2024 rd
+# luchtfoto's van 2026 rd, clipped to the outline of the 746 photo squares (the seed coverage
+# 'lufo' in seed.yaml). Relative paths resolve from the directory of this file (/app).
+  luchtfoto2026_rd_tiles:
+    type: tile
+    grid: nl_grid
+    url: https://OS_URL_REPLACE/lufo2026_RD/%(z)s/%(x)s/%(y)s.jpeg
+    coverage:
+      datasource: coverages/lufo_coverage_rd.geojson
+      srs: 'EPSG:28992'
+      clip: true
+
+# luchtfoto's van 2025 rd
   luchtfoto2025_rd_tiles:
     type: tile
     grid: nl_grid
@@ -686,6 +729,17 @@ sources:
     type: tile
     grid: nl_grid
     url: https://OS_URL_REPLACE/lufo2003_RD/%(z)s/%(x)s/%(y)s.jpeg
+
+# luchtfoto 2026 wm, clipped like luchtfoto2026_rd_tiles; the coverage in the grid's own srs
+# (densified RD edges, see coverage 'lufo_wm' in seed.yaml)
+  luchtfoto2026_wm_tiles:
+    type: tile
+    grid: webmercator
+    url: https://OS_URL_REPLACE/lufo2026_WM/%(z)s/%(x)s/%(y)s.jpeg
+    coverage:
+      datasource: coverages/lufo_coverage_wm.geojson
+      srs: 'EPSG:3857'
+      clip: true
 
 # luchtfoto 2025 wm
   luchtfoto2025_wm_tiles:
