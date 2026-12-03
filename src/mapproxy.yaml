@@ -417,6 +417,7 @@ caches:
     grids: [nl_grid]
     sources: [luchtfoto2014_rd_tiles]
     format: image/jpeg
+    disable_storage: true
 
   lufo2013_rd_tiles:
     grids: [nl_grid]
