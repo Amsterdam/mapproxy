@@ -545,40 +545,54 @@ caches:
     disable_storage: true
 
 sources:
+# The tile sources only ask the tile store for tiles the seed made. For a tile on a level the seed
+# skips (min_res) or outside the seed's coverage, MapProxy returns a blank tile straight away,
+# instead of fetching it and turning the store's 404 into a 500. A real outage of the store still
+# gives 500s. MapProxy uses a source only below its min_res. min_res lies just under the resolution
+# of the last level the seed skips, and above the point where WMS switches to that level (its
+# resolution / 1.15, the default stretch_factor), so WMS still draws all it drew before. The
+# coverages are the seed coverages from seed.yaml: keep both in step when a seed changes.
+#
+# topo: seeded from level 6 in RD (level 5: 107.52) and from level 11 in WM (level 10: 152.9),
+# within the kbk bbox (the bgt levels lie inside it).
 # basiskaart standaard kleur
   basiskaart_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: &topo_rd
+      type: tile
+      grid: nl_grid
+      min_res: 100
+      coverage: &kbk
+        bbox: [90000, 464250, 175000, 520000]
+        srs: 'EPSG:28992'
     url: https://OS_URL_REPLACE/topo_rd/%(z)s/%(x)s/%(y)s.png
 
  # basiskaart light kleur
   basiskaart_rd_light_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *topo_rd
     url: https://OS_URL_REPLACE/topo_rd_light/%(z)s/%(x)s/%(y)s.png
 
 # basiskaart zwartwit kleur
   basiskaart_rd_zw_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *topo_rd
     url: https://OS_URL_REPLACE/topo_rd_zw/%(z)s/%(x)s/%(y)s.png
 
 # basiskaart webmercator (wm)
   basiskaart_wm_tiles:
-    type: tile
-    grid: webmercator
+    <<: &topo_wm
+      type: tile
+      grid: webmercator
+      min_res: 140
+      coverage: *kbk
     url: https://OS_URL_REPLACE/topo_wm/%(z)s/%(x)s/%(y)s.png
 
 # basiskaart wm light
   basiskaart_wm_light_tiles:
-    type: tile
-    grid: webmercator
+    <<: *topo_wm
     url: https://OS_URL_REPLACE/topo_wm_light/%(z)s/%(x)s/%(y)s.png
 
 # basiskaart wm zwartwit
   basiskaart_wm_zw_tiles:
-    type: tile
-    grid: webmercator
+    <<: *topo_wm
     url: https://OS_URL_REPLACE/topo_wm_zw/%(z)s/%(x)s/%(y)s.png
 
 # luchtfoto's van 2026 rd, clipped to the outline of the 746 photo squares (the seed coverage
@@ -586,148 +600,138 @@ sources:
   luchtfoto2026_rd_tiles:
     type: tile
     grid: nl_grid
+    min_res: 200
     url: https://OS_URL_REPLACE/lufo2026_RD/%(z)s/%(x)s/%(y)s.jpeg
     coverage:
       datasource: coverages/lufo_coverage_rd.geojson
       srs: 'EPSG:28992'
       clip: true
 
+# luchtfoto's 2003-2025: seeded from level 5 in RD (level 4: 215.04) and from level 11 in WM.
+# 2019-2025 (and 2023-2025 wm) were seeded within the old 'lufo' bbox (seed.yaml before #106).
+# Up to 2018 the years were seeded differently and several reach beyond it, so they only get min_res.
 # luchtfoto's van 2025 rd
   luchtfoto2025_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: &lufo_rd_seeded
+      type: tile
+      grid: nl_grid
+      min_res: 200
+      coverage: &lufo_bbox
+        bbox: [4.72876, 52.2782, 5.07916, 52.4311]
+        srs: 'EPSG:4326'
     url: https://OS_URL_REPLACE/lufo2025_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2024 rd
   luchtfoto2024_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd_seeded
     url: https://OS_URL_REPLACE/lufo2024_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2023 rd
   luchtfoto2023_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd_seeded
     url: https://OS_URL_REPLACE/lufo2023_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2022 rd
   luchtfoto2022_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd_seeded
     url: https://OS_URL_REPLACE/lufo2022_RD/%(z)s/%(x)s/%(y)s.jpeg
    
 # luchtfoto's van 2021 rd
   luchtfoto2021_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd_seeded
     url: https://OS_URL_REPLACE/lufo2021_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2020 rd
   luchtfoto2020_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd_seeded
     url: https://OS_URL_REPLACE/lufo2020_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2019 rd
   luchtfoto2019_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd_seeded
     url: https://OS_URL_REPLACE/lufo2019_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2018 rd
   luchtfoto2018_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: &lufo_rd
+      type: tile
+      grid: nl_grid
+      min_res: 200
     url: https://OS_URL_REPLACE/lufo2018_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2017 rd
   luchtfoto2017_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2017_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2016 rd
   luchtfoto2016_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2016_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2015 rd
   luchtfoto2015_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2015_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2014 rd
   luchtfoto2014_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2014_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2013 rd
   luchtfoto2013_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2013_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2012 rd
   luchtfoto2012_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2012_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2011 rd
   luchtfoto2011_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2011_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2010 rd
   luchtfoto2010_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2010_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2009 rd
   luchtfoto2009_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2009_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2008 rd
   luchtfoto2008_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2008_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2007 rd
   luchtfoto2007_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2007_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2006 rd
   luchtfoto2006_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2006_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2005 rd
   luchtfoto2005_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2005_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2004 rd
   luchtfoto2004_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2004_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto's van 2003 rd
   luchtfoto2003_rd_tiles:
-    type: tile
-    grid: nl_grid
+    <<: *lufo_rd
     url: https://OS_URL_REPLACE/lufo2003_RD/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto 2026 wm, clipped like luchtfoto2026_rd_tiles; the coverage in the grid's own srs
@@ -735,6 +739,7 @@ sources:
   luchtfoto2026_wm_tiles:
     type: tile
     grid: webmercator
+    min_res: 140
     url: https://OS_URL_REPLACE/lufo2026_WM/%(z)s/%(x)s/%(y)s.jpeg
     coverage:
       datasource: coverages/lufo_coverage_wm.geojson
@@ -743,20 +748,21 @@ sources:
 
 # luchtfoto 2025 wm
   luchtfoto2025_wm_tiles:
-    type: tile
-    grid: webmercator
+    <<: &lufo_wm
+      type: tile
+      grid: webmercator
+      min_res: 140
+      coverage: *lufo_bbox
     url: https://OS_URL_REPLACE/lufo2025_WM/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto 2024 wm
   luchtfoto2024_wm_tiles:
-    type: tile
-    grid: webmercator
+    <<: *lufo_wm
     url: https://OS_URL_REPLACE/lufo2024_WM/%(z)s/%(x)s/%(y)s.jpeg
 
 # luchtfoto 2023 wm
   luchtfoto2023_wm_tiles:
-    type: tile
-    grid: webmercator
+    <<: *lufo_wm
     url: https://OS_URL_REPLACE/lufo2023_WM/%(z)s/%(x)s/%(y)s.jpeg
 
 # infraroodbeelden van 2023 rd

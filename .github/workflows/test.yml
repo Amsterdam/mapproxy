@@ -41,3 +41,12 @@ jobs:
         [ $(curl -Is -o /dev/null -w '%header{etag}' 'http://localhost:8000/service?layer=lufo2025&style=&tilematrixset=nl_grid&Service=WMTS&Request=GetTile&Version=1.0.0&Format=jpeg&TileMatrix=9&TileCol=238&TileRow=240') = 'c7485dcc8d256a6f197ed7802687f252' ] || exit 1;
         [ $(curl -Is -o /dev/null -w '%header{Content-Type}' 'http://localhost:8000/service?layer=lufo2025&style=&tilematrixset=nl_grid&Service=WMTS&Request=GetTile&Version=1.0.0&Format=jpeg&TileMatrix=9&TileCol=238&TileRow=240') = 'image/jpeg' ] || exit 1;
        
+    - name: tiles the seed does not make return an empty tile, not a 500
+      run: |
+        # topo_rd level 5 and lufo2025 level 4 are below the seeded levels, topo_rd level 12 near
+        # Utrecht is outside the topo seed area (min_res and coverage on the tile sources)
+        for q in 'layer=topo_rd&Format=image/png&TileMatrix=5&TileCol=14&TileRow=15' \
+                 'layer=topo_rd&Format=image/png&TileMatrix=12&TileCol=1959&TileRow=2080' \
+                 'layer=lufo2025&Format=image/jpeg&TileMatrix=4&TileCol=7&TileRow=7'; do
+          [[ $(curl -s -o /dev/null -w "%{http_code}" "http://localhost:8000/service?style=&tilematrixset=nl_grid&Service=WMTS&Request=GetTile&Version=1.0.0&$q") == 200 ]] || exit 1;
+        done
