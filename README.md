@@ -35,6 +35,19 @@ Application Insights; Records without exception information are sent to `traces`
 When the instrumentation key is empty or unset, Application Insights telemetry
 is disabled.
 
+### uWSGI queue metrics
+
+A dedicated uWSGI mule sends `uwsgi.listen_queue` to Application Insights
+`customMetrics` every 30 seconds, including zero values. This measures the first
+uWSGI application socket's listen backlog, not active requests, nor the separate
+HTTP router, ingress, or load-balancer queues. It requires uWSGI master mode,
+which is enabled by the image command. No stats endpoint is exposed.
+
+```kusto
+customMetrics
+| where timestamp > ago(1h) and name == "uwsgi.listen_queue"
+| summarize avg(value), max(value) by bin(timestamp, 1m), cloud_RoleInstance
+```
 
 Run the telemetry regression tests with `appinsights` and `MapProxy==3.1.1` installed:
 

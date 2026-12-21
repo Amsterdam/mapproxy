@@ -47,4 +47,4 @@ RUN pip install appinsights
 USER datapunt
 
 # CMD /bin/docker-entrypoint.sh
-CMD uwsgi --wsgi-file /app/app.py --wsgi-disable-file-wrapper
+CMD uwsgi --master --wsgi-file /app/app.py --wsgi-disable-file-wrapper --mule=uwsgi_metrics:run
