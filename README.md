@@ -19,6 +19,30 @@ Run this for local development (Windows)
 
 This will spawn a MapProxy container that serves WMTS and WMS services from the pre-generated tiles on `OS_URL` (default `t1.data.amsterdam.nl`). `OS_URL` is filled in at build time, so run `docker compose up --build` after changing it.
 
+## Application Insights
+
+Logging and telemetry are configured in `src/appinsights_config.py`, which is
+called by the WSGI entry point in `src/app.py`.
+
+Set `APPLICATIONINSIGHTS_INSTRUMENTATION_KEY` in the container environment to
+enable request telemetry and Python logging telemetry. Console logging remains
+enabled.
+MapProxy catches request exceptions and logs them with exception
+information; the Application Insights logging handler sends these records to
+the `exceptions` table. Only WARNING and higher log records are sent to
+Application Insights; Records without exception information are sent to `traces`. WARNING and higher source request logs are also sent to `traces`.
+
+When the instrumentation key is empty or unset, Application Insights telemetry
+is disabled.
+
+
+Run the telemetry regression tests with `appinsights` and `MapProxy==3.1.1` installed:
+
+```bash
+python -m unittest discover -s tests
+```
+
+
 ## Seeding
 
 To fill the Azure Blob store container with new tiles, run this (Linux):
