@@ -43,19 +43,6 @@ COPY log.ini /app/log.ini
 
 RUN pip install MapProxy==7.0.0 # mapproxy>7 --> ogcapi support
 RUN pip install appinsights
-RUN mapproxy-util create -t wsgi-app -f /app/mapproxy.yaml --force /app/app.py
-RUN printf '%s\n' \
-'from logging.config import fileConfig' \
-'from applicationinsights.requests import WSGIApplication' \
-'import os' \
-'fileConfig("/app/log.ini", {"here": os.path.dirname(__file__)})' \
-'APPLICATIONINSIGHTS_INSTRUMENTATION_KEY = os.getenv("APPLICATIONINSIGHTS_INSTRUMENTATION_KEY", "")' \
-'common_properties = { ' \
-'    "service": "MapProxy",' \
-'}' \
-'if APPLICATIONINSIGHTS_INSTRUMENTATION_KEY:' \
-'    application = WSGIApplication(APPLICATIONINSIGHTS_INSTRUMENTATION_KEY, application, common_properties=common_properties)' \
->> /app/app.py
 
 USER datapunt
 
